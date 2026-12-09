@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p ~/.buildozer/android/platform
           ln -s "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
+          ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
 
       - name: Build APK
         run: |
