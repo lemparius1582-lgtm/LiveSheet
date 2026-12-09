@@ -25,14 +25,10 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Setup Android SDK and Build-Tools 34
+      - name: Link pre-installed Android SDK
         run: |
-          mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools
-          wget -q https://google.com -O cmdtools.zip
-          unzip -q cmdtools.zip -d ~/.buildozer/android/platform/android-sdk/cmdline-tools
-          mv ~/.buildozer/android/platform/android-sdk/cmdline-tools/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
-          ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" "platforms;android-33" "platform-tools"
+          mkdir -p ~/.buildozer/android/platform
+          ln -s "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
 
       - name: Build APK
         run: |
@@ -43,4 +39,5 @@ jobs:
         with:
           name: livesheet-apk
           path: bin/*.apk
+
 
