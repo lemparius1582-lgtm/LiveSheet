@@ -12,6 +12,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Pre-install stable Android SDK build-tools
+        run: |
+          mkdir -p /github/home/.buildozer/android/platform/android-sdk/cmdline-tools
+          cd /github/home/.buildozer/android/platform/android-sdk/cmdline-tools
+          wget -q https://google.com -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip
+          mv cmdline-tools latest
+          rm cmdline-tools.zip
+          mkdir -p /github/home/.buildozer/android/platform/android-sdk/tools/bin
+          ln -sf /github/home/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager /github/home/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
+          yes | /github/home/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="/github/home/.buildozer/android/platform/android-sdk" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
+
       - name: Build APK
         run: buildozer -v android debug
 
