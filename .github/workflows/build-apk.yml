@@ -47,7 +47,7 @@ jobs:
           with open(target_file, 'w') as f:
               f.write(code)
           "
-          yes | buildozer -v android debug
+          yes | buildozer -v android debug > build.log 2>&1 || { tail -n 80 build.log; exit 1; }
 
 
 
