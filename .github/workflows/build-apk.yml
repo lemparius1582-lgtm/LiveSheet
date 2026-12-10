@@ -4,7 +4,7 @@ on: [workflow_dispatch]
 jobs:
   build-android:
     name: Build for Android
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout code
@@ -13,7 +13,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.10'
 
       - name: Install system dependencies
         run: |
@@ -21,22 +21,14 @@ jobs:
           sudo apt-get install -y \
             build-essential git zip unzip openjdk-17-jdk \
             autoconf automake libltdl-dev libtool pkg-config \
-            libncurses-dev libtinfo6 cmake libffi-dev libssl-dev \
+            libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev \
             libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
             libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev zlib1g-dev
-     
+
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip
           pip install "cython<3.0.0" "setuptools<70.0.0" wheel buildozer
-
-      - name: Pre-install Android SDK build-tools
-        run: |
-          mkdir -p ~/.buildozer/android/platform
-          cp -r "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
-          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
-          ln -s ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "build-tools;34.0.0" "platforms;android-33"
 
       - name: Build APK
         run: |
@@ -47,4 +39,5 @@ jobs:
         with:
           name: livesheet-apk
           path: bin/*.apk
+
 
