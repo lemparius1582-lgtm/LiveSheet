@@ -18,7 +18,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
+            git zip unzip openjdk-11-jdk autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
             cmake libffi-dev libssl-dev automake build-essential ccache
 
@@ -29,7 +29,7 @@ jobs:
           key: buildozer-global-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
             buildozer-global-${{ runner.os }}-
-     
+
       - name: Install Buildozer and dependencies
         run: |
           python -m pip install --upgrade pip
@@ -47,12 +47,8 @@ jobs:
           with open(target_file, 'w') as f:
               f.write(code)
           "
-          
           yes | buildozer -v android debug > build.log 2>&1 || {
-            echo "=== КЛЮЧЕВЫЕ ОШИБКИ ==="
-            grep -E "ERROR:|FAILURE:|Exception:|fatal error:" build.log | tail -n 30
-            echo "=== ПОСЛЕДНИЕ 60 СТРОК ЛОГА ==="
-            tail -n 60 build.log
+            grep -C 25 "FAILURE: Build failed" build.log || tail -n 50 build.log
             exit 1
           }
 
@@ -68,4 +64,3 @@ jobs:
         with:
           name: livesheet-apk
           path: bin/*.apk
-
