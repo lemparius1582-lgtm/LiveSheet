@@ -4,6 +4,8 @@ title = LiveSheet
 package.name = livesheet
 package.domain = org.test
 
+p4a.branch = develop
+
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 
