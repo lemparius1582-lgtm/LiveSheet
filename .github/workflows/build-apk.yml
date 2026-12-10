@@ -38,7 +38,19 @@ jobs:
 
       - name: Build APK
         run: |
+          python -c "
+          import os, buildozer
+          target_file = os.path.join(os.path.dirname(buildozer.__file__), 'targets', 'android.py')
+          with open(target_file, 'r') as f:
+              code = f.read()
+          code = code.replace('for line in lines:', 'for line in lines:\n            if \"rc\" in line: continue')
+          with open(target_file, 'w') as f:
+              f.write(code)
+          "
           yes | buildozer -v android debug
+
+
+
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
