@@ -4,7 +4,6 @@ title = LiveSheet
 package.name = livesheet
 package.domain = org.test
 
-p4a.branch = develop
 android.archs = arm64-v8a
 
 source.dir = .
