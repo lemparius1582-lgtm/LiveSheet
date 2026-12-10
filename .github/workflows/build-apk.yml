@@ -4,20 +4,23 @@ on: [workflow_dispatch]
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    container:
+      image: kivy/buildozer:latest
+      options: --user root
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build with Buildozer
-        uses: ArtemSerebrennikov/buildozer-action@v1
-        id: buildozer
-        with:
-          workdir: .
-          buildozer_version: master
+      - name: Build APK
+        env:
+          HOME: /home/user
+        run: |
+          pip install --upgrade git+https://github.com
+          buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: livesheet-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
