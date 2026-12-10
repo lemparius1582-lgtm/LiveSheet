@@ -3,24 +3,46 @@ on: [workflow_dispatch]
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
-    container:
-      image: kivy/buildozer:latest
-      options: --user root
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build APK
-        env:
-          HOME: /home/user
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install system dependencies
         run: |
-          pip install --upgrade git+https://github.com
-          buildozer -v android debug
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
+            cmake libffi-dev libssl-dev automake build-essential ccache
+
+      - name: Cache Buildozer global directory
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: buildozer-global-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-global-${{ runner.os }}-
+
+      - name: Install Buildozer and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "Cython==0.29.36" "setuptools<70.0.0" wheel
+          pip install git+https://github.com
+
+      - name: Build APK
+        run: |
+          yes | buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: livesheet-apk
           path: bin/*.apk
+
