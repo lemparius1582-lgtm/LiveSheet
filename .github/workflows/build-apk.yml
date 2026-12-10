@@ -47,7 +47,14 @@ jobs:
           with open(target_file, 'w') as f:
               f.write(code)
           "
-          yes | buildozer -v android debug > build.log 2>&1 || { tail -n 80 build.log; exit 1; }
+          
+          yes | buildozer -v android debug > build.log 2>&1 || {
+            echo "=== КЛЮЧЕВЫЕ ОШИБКИ ==="
+            grep -E "ERROR:|FAILURE:|Exception:|fatal error:" build.log | tail -n 30
+            echo "=== ПОСЛЕДНИЕ 60 СТРОК ЛОГА ==="
+            tail -n 60 build.log
+            exit 1
+          }
 
       - name: Upload build log on failure
         if: failure()
@@ -55,10 +62,6 @@ jobs:
         with:
           name: build-log
           path: build.log
-
-
-
-
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
