@@ -49,6 +49,14 @@ jobs:
           "
           yes | buildozer -v android debug > build.log 2>&1 || { tail -n 80 build.log; exit 1; }
 
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+
 
 
 
