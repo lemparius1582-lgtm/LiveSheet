@@ -4,6 +4,7 @@ on: [workflow_dispatch]
 jobs:
   build-android:
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
 
     steps:
       - name: Checkout code
@@ -28,13 +29,15 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
             cmake libffi-dev libssl-dev automake build-essential ccache
 
-      - name: Cache Buildozer global directory
+      - name: Cache Buildozer directories
         uses: actions/cache@v4
         with:
-          path: ~/.buildozer
-          key: buildozer-global-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-universal-v1-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-global-${{ runner.os }}-
+            buildozer-universal-v1-${{ runner.os }}-
 
       - name: Install Buildozer and dependencies
         run: |
@@ -49,12 +52,15 @@ jobs:
           target_file = os.path.join(os.path.dirname(buildozer.__file__), 'targets', 'android.py')
           with open(target_file, 'r') as f:
               code = f.read()
-          code = code.replace('for line in lines:', 'for line in lines:\n            if \"rc\" in line: continue')
+          target = 'for line in lines:'
+          assert target in code, 'Патч android.py не применён: строка не найдена!'
+          code = code.replace(target, target + '\n            if \"rc\" in line: continue', 1)
           with open(target_file, 'w') as f:
               f.write(code)
+          print('Патч android.py успешно применён')
           "
-          yes | buildozer -v android debug > build.log 2>&1 || {
-            grep -C 25 "FAILURE: Build failed" build.log || tail -n 50 build.log
+          buildozer -v android debug > build.log 2>&1 || {
+            grep -C 25 "FAILURE: Build failed" build.log || tail -n 100 build.log
             exit 1
           }
 
