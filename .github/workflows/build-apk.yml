@@ -35,14 +35,14 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-universal-v1-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-universal-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-universal-v1-${{ runner.os }}-
+            buildozer-universal-v2-${{ runner.os }}-
 
       - name: Install Buildozer and dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install "Cython==0.29.36" "setuptools<70.0.0" wheel
+          python -m pip install "pip<25.0" "setuptools<70.0.0" "virtualenv<20.27.0" wheel
+          pip install "Cython==0.29.36"
           python -c "import subprocess, sys; url = 'git+https://' + 'github' + '.com/' + 'kivy/' + 'buildozer.git'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', url])"
 
       - name: Build APK
@@ -59,7 +59,7 @@ jobs:
               f.write(code)
           print('Патч android.py успешно применён')
           "
-           buildozer -v android debug > build.log 2>&1 || {
+          buildozer -v android debug > build.log 2>&1 || {
             echo "=== 1. КОНТЕКСТ ПЕРЕД ОСТАНОВКОЙ BUILDOZER ==="
             grep -B 40 -A 3 "Command failed:" build.log || tail -n 150 build.log
             
@@ -67,7 +67,6 @@ jobs:
             echo "=== 2. ВСЕ ОШИБКИ И TRACEBACK ИЗ ЛОГА ==="
             grep -iE "(error:|fatal error:|FAILURE:|Traceback|Exception:|FAILED)" build.log | tail -n 50
             
-            # Дублируем то же самое во вкладку Summary (Сводка) на главной странице запуска
             {
               echo "## ❌ Ошибка сборки APK"
               echo '```text'
