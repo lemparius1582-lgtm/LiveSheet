@@ -59,8 +59,22 @@ jobs:
               f.write(code)
           print('Патч android.py успешно применён')
           "
-          buildozer -v android debug > build.log 2>&1 || {
-            grep -C 25 "FAILURE: Build failed" build.log || tail -n 100 build.log
+           buildozer -v android debug > build.log 2>&1 || {
+            echo "=== 1. КОНТЕКСТ ПЕРЕД ОСТАНОВКОЙ BUILDOZER ==="
+            grep -B 40 -A 3 "Command failed:" build.log || tail -n 150 build.log
+            
+            echo ""
+            echo "=== 2. ВСЕ ОШИБКИ И TRACEBACK ИЗ ЛОГА ==="
+            grep -iE "(error:|fatal error:|FAILURE:|Traceback|Exception:|FAILED)" build.log | tail -n 50
+            
+            # Дублируем то же самое во вкладку Summary (Сводка) на главной странице запуска
+            {
+              echo "## ❌ Ошибка сборки APK"
+              echo '```text'
+              grep -B 40 -A 3 "Command failed:" build.log || tail -n 150 build.log
+              echo '```'
+            } >> $GITHUB_STEP_SUMMARY
+            
             exit 1
           }
 
